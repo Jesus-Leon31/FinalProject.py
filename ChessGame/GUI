@@ -1,0 +1,23 @@
+import tkinter
+
+from tkinter import *
+   
+window = Tk()
+window.geometry("420x420")
+window.title("Chess Game?")
+
+#icon = PhotoImage(file = 'c:\\Users\\Hallo\\OneDrive\\Pictures\\Screenshots 1\\MrBeast.png')
+
+lable = Label(window,
+              text="Hello World",
+              font=('Arial',40,'bold'),
+              fg='#00ff00',bg='black',
+              relief=RAISED,
+              bd=10,
+              padx=20,
+              pady=20,
+              compound='bottom')
+
+lable.place(x=0,y=0)
+
+window.mainloop() #Window appears
