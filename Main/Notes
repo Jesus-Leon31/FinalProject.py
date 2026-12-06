@@ -1,0 +1,43 @@
+'''
+1A : Make a code where it ask user for what language they want to learn
+and in what topic do they want that language to be in.
+
+Make a seperate input for their selected topic and language then
+store those in a variable for later use.
+
+2A : Take that awnser and put it in a sentence for gemi to read and ask
+for 10 vocabulary words in that language.
+(Make it display it as the word in its language, the english translation,
+a sentence using the word, and the english translation of the sentence.)
+
+Pre-set a sentence where it uses both inputs in the sentence and
+have the exact format of what you want the respaunse to be. Then
+give it or print it so the user can see it and review / read it.
+Also have a text / input to say if they are ready to take the quiz.
+
+1B : Ask gemi to generate a quiz based on the 10 vocabulary words.
+
+First ask it to generate a quiz based on the 10 vocabulary words with the exact format
+you want. If gemi gives different respaunse / different words than the previous time,
+then you might need to store those words and asking gemi to generate a quiz with these
+words, language, and topic.
+
+2B : Include at least five questions like select the correct translation
+of a word, identify the word that completes the sentence, and match the word
+with its meaning / deffinition.
+
+Make it so its each individual question at a time and a counter with 1 through 10 to
+show the user in what question they are in the quiz.
+
+3B : After they submit awnsers, determin their score and
+display / show the correct awnsers and their score.
+
+
+
+1C : Save all the previous scores, their selected language and topics, and vocabulary
+words that were generated in those quizes / reviews.
+
+
+
+1D : Put it all in the GUI.
+''

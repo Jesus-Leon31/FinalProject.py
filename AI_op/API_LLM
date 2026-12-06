@@ -1,1 +1,7 @@
-#Finish the game first
+from google import genai
+from importlib.metadata import version
+
+print("Gemini library:", version("google-genai"))
+print("Google Auth:", version("google-auth"))
+
+print("Installation successful!")
