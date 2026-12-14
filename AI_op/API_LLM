@@ -1,7 +1,19 @@
-from google import genai
-from importlib.metadata import version
+def get_temperature(city: str) -> str:
+    temps = {"New York": "22°C", "London": "15°C", "Tokyo": "18°C"}
+    return temps.get(city, "Unknown")
 
-print("Gemini library:", version("google-genai"))
-print("Google Auth:", version("google-auth"))
+from ollama import chat
 
-print("Installation successful!")
+messages = [{"role": "user", "content": "What is the temperature in New York?"}]
+tools = [get_temperature]
+
+response = chat(model="qwen3", messages=messages, tools=tools, think=True)
+messages.append(response.message)
+
+if response.message.tool_calls:
+    call = response.message.tool_calls[0]
+    result = get_temperature(**call.function.arguments)
+    messages.append({"role": "tool", "tool_name": call.function.name, "content": str(result)})
+
+final_response = chat(model="qwen3", messages=messages, tools=tools, think=True)
+print(final_response.message.content)
