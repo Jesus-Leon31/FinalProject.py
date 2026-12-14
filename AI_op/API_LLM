@@ -1,19 +1,37 @@
-def get_temperature(city: str) -> str:
-    temps = {"New York": "22°C", "London": "15°C", "Tokyo": "18°C"}
-    return temps.get(city, "Unknown")
-
 from ollama import chat
 
-messages = [{"role": "user", "content": "What is the temperature in New York?"}]
-tools = [get_temperature]
+lan = input("What language do you want to learn?") 
+top = input("What topic do you want to have while you learn " + lan + " phrases?")
 
-response = chat(model="qwen3", messages=messages, tools=tools, think=True)
-messages.append(response.message)
 
-if response.message.tool_calls:
-    call = response.message.tool_calls[0]
-    result = get_temperature(**call.function.arguments)
-    messages.append({"role": "tool", "tool_name": call.function.name, "content": str(result)})
 
-final_response = chat(model="qwen3", messages=messages, tools=tools, think=True)
-print(final_response.message.content)
+model_name = "qwen3.5:4b" 
+prompt = ("Generate 10 words in " + lan + " and in the topic of " +
+        top + ". Then make a quiz with 10 multiple choice questions. Include at least five questions" +
+        " in the quiz like select the correct translationof a word, identify the word that completes" +
+        " the sentence, and match the wordwith its meaning / deffinition. Add all awnsers to the quiz at the end.")
+
+
+response = chat(
+    model=model_name,
+    messages=[{"role": "user", "content": prompt}]
+)
+
+
+if (response['message']['content']) == "":
+    response = chat(
+        model=model_name,
+        messages=[{"role": "user", "content": prompt}]
+    )
+
+
+file_path = "AI_res.txt"
+
+with open(file_path, "w") as file:
+    file.write(response['message']['content'])
+
+print(f"File '{file_path}' created successfully.")
+
+
+
+#qwen3.5:4b

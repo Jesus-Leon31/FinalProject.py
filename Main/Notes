@@ -3,7 +3,7 @@
 and in what topic do they want that language to be in.
 
 Make a seperate input for their selected topic and language then
-store those in a variable for later use.
+store those in a variable for later use. -------------
 
 2A : Take that awnser and put it in a sentence for gemi to read and ask
 for 10 vocabulary words in that language.
@@ -14,6 +14,7 @@ Pre-set a sentence where it uses both inputs in the sentence and
 have the exact format of what you want the respaunse to be. Then
 give it or print it so the user can see it and review / read it.
 Also have a text / input to say if they are ready to take the quiz.
+-------------
 
 1B : Ask gemi to generate a quiz based on the 10 vocabulary words.
 
