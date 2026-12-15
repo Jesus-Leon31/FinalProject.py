@@ -1,0 +1,83 @@
+Word list:
+manzana
+plátano
+pan
+leche
+queso
+huevo
+arroz
+pollo
+pescado
+agua
+
+Question 1: What is the English translation of "manzana"?
+A) Orange
+B) Apple
+C) Banana
+D) Grape
+
+Question 2: Which Spanish word means "banana"?
+A) Pan
+B) Queso
+C) Manzana
+D) Plátano
+
+Question 3: Complete the sentence: "Para hacer un sándwich, necesito dos rebanadas de _____."
+A) Pan
+B) Leche
+C) Arroz
+D) Agua
+
+Question 4: Which word describes a white liquid produced by cows?
+A) Queso
+B) Agua
+C) Leche
+D) Huevo
+
+Question 5: What is the English translation of "queso"?
+A) Butter
+B) Cheese
+C) Milk
+D) Bread
+
+Question 6: Complete the sentence: "La gallina pone un _____."
+A) Plátano
+B) Pescado
+C) Pollo
+D) Huevo
+
+Question 7: Which word means a grain commonly used to make sushi?
+A) Arroz
+B) Pan
+C) Queso
+D) Manzana
+
+Question 8: What is the English translation of "pollo"?
+A) Beef
+B) Fish
+C) Chicken
+D) Pork
+
+Question 9: Which Spanish word refers to fish prepared as food?
+A) Pollo
+B) Pescado
+C) Huevo
+D) Arroz
+
+Question 10: Complete the sentence: "Tengo sed y quiero beber un vaso de _____."
+A) Pan
+B) Queso
+C) Pollo
+D) Agua
+
+ANSWER KEY:
+1. [B]
+2. [D]
+3. [A]
+4. [C]
+5. [B]
+6. [D]
+7. [A]
+8. [C]
+9. [B]
+10. [D]

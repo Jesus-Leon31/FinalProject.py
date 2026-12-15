@@ -1,0 +1,299 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+from openai import OpenAI
+root = tk.Tk()
+review_words_frame = tk.Frame(root)
+import json
+from datetime import datetime
+
+Hist_File = "quiz_history.json"
+choice = tk.StringVar()
+
+
+API_KEY = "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"
+client = OpenAI(api_key=API_KEY)
+
+
+questions = []
+current_indx = 0
+score = 0
+
+
+
+
+def question_fix(text):
+
+    text = text.strip()
+
+    if len(text) > 2 and text[1] in [".", ")", ":", "-", " "]:
+        return text[2:].strip()
+
+    if len(text) > 3 and text[1] == " " and text[2] in [")", "-", "."]:
+        return text[3:].strip()
+
+    return text
+
+def save_quiz_history(voc_words, questions, score):
+    entry = {
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "words": voc_words,
+        "questions": questions,
+        "score": score
+    }
+
+    try:
+        try:
+            with open(Hist_File, "r") as f:
+                history = json.load(f)
+        except FileNotFoundError:
+            history = []
+
+        history.append(entry)
+
+        with open(Hist_File, "w") as f:
+            json.dump(history, f, indent=4)
+
+    except Exception as e:
+        messagebox.showerror("History Error", f"Could not save quiz history:\n{e}")
+
+def parse_quiz(text):
+    questions = []
+    blocks = text.split("\n\n")
+
+    for block in blocks:
+        lines = block.strip().split("\n")
+        if len(lines) < 3:
+            continue
+
+        question = lines[0].strip()
+
+        options = []
+        for line in lines[1:5]:
+            options.append(line.strip())
+
+        answer_line = ""
+        for line in lines:
+            if "Answer:" in line:
+                answer_line = line
+                break
+
+        if answer_line:
+            answer = answer_line.split("Answer:")[1].strip()
+            answer = answer.replace(".", "").strip().upper()
+        else:
+            answer = ""
+
+        questions.append({
+            "question": question,
+            "options": options,
+            "answer": answer
+        })
+
+    return questions
+
+def start_quiz():
+    review_words_frame.pack_forget()
+
+    quest_lab.pack(pady=20)
+    opt_a.pack(anchor="w", padx=40)
+    opt_b.pack(anchor="w", padx=40)
+    opt_c.pack(anchor="w", padx=40)
+    opt_d.pack(anchor="w", padx=40)
+    sub_button.pack(pady=20)
+
+    show_question()
+
+def show_rev__words():
+    quest_lab.pack_forget()
+    opt_a.pack_forget()
+    opt_b.pack_forget()
+    opt_c.pack_forget()
+    opt_d.pack_forget()
+    sub_button.pack_forget()
+
+    for widget in review_words_frame.winfo_children():
+        widget.destroy()
+
+    review_words_frame.pack(pady=20)
+
+    title = ttk.Label(review_words_frame, text="Review These 10 Words", font=("Arial", 16))
+    title.pack(pady=10)
+
+    for w in voc_words:
+        lbl = ttk.Label(review_words_frame, text=f"- {w}", font=("Arial", 12))
+        lbl.pack(anchor="w")
+
+    start_btn = ttk.Button(review_words_frame, text="Start Quiz", command=start_quiz)
+    start_btn.pack(pady=20)
+
+def view_hist():
+    try:
+        with open(Hist_File, "r") as f:
+            history = json.load(f)
+    except FileNotFoundError:
+        messagebox.showinfo("History", "No quiz history yet.")
+        return
+
+    his_wind = tk.Toplevel(root)
+    his_wind.title("Quiz History")
+
+    text = tk.Text(his_wind, width=80, height=30)
+    text.pack(padx=10, pady=10)
+
+    for entry in history:
+        text.insert("end", f"Date: {entry['timestamp']}\n")
+        text.insert("end", "Words:\n")
+        for w in entry["words"]:
+            text.insert("end", f"  - {w}\n")
+
+        text.insert("end", "\nQuestions:\n")
+        for q in entry["questions"]:
+            text.insert("end", f"Q: {q['question']}\n")
+            for opt in q["options"]:
+                text.insert("end", f"   {opt}\n")
+            text.insert("end", f"Answer: {q['answer']}\n\n")
+
+        text.insert("end", f"Score: {entry['score']}/{len(entry['questions'])}\n")
+        text.insert("end", "-" * 60 + "\n\n")
+
+
+def gen_quiz():
+    global questions, current_indx, score, voc_words
+    lan = lan_entry.get().strip()
+    top = top_entry.get().strip()
+
+    if not lan or not top:
+        messagebox.showwarning("Missing Info", "Please enter both a lan and a top.")
+        return
+
+    prompt = (
+    f"You are a lan-learning tutor. Select exactly 10 vocabulary words in {lan} "
+    f"that relate to the top '{top}'. List the 10 words clearly under a heading 'Words:'.\n\n"
+
+    f"Then create EXACTLY 10 multiple-choice questions.\n"
+    f"Each question MUST be based ONLY on ONE of the 10 words.\n"
+    f"Use the pattern: 1 word → 1 question.\n"
+    f"Do NOT use any words outside the list.\n\n"
+
+    f"Each question must be ONE of the following types:\n"
+    f"1. Select the correct translation of the word.\n"
+    f"2. Identify the word that completes the sentence.\n"
+    f"3. Match the word with its meaning / definition.\n\n"
+
+    f"Rules:\n"
+    f"- Each question must have 4 options labeled A, B, C, D.\n"
+    f"- After each question, clearly state the correct answer in the format 'Answer: X'.\n"
+    f"- Only one question per word.\n"
+    )
+
+    try:
+        res = client.chat.completions.create(
+            model="gpt-4.1",
+            messages=[{"role": "user", "content": prompt}]
+        )
+
+        full_txt = res.choices[0].message.content
+
+        if "Words:" in full_txt:
+            word_choice = full_txt.split("Words:", 1)[1].strip()
+            voc_words = []
+
+            for line in word_choice.split("\n"):
+                line = line.strip()
+                if line == "":
+                    continue
+                if line[0].isdigit():  
+                    voc_words.append(line.split(".", 1)[1].strip())
+                if len(voc_words) == 10:
+                    break
+
+        if "\n\n" in full_txt:
+            quiz_txt = full_txt.split("\n\n", 1)[1]
+        else:
+            quiz_txt = full_txt
+
+        questions = parse_quiz(quiz_txt)
+
+        if len(questions) != 10:
+            messagebox.showerror("Error", "Quiz did not generate correctly. Try again.")
+            return
+
+        current_indx = 0
+        score = 0
+
+        show_rev__words()
+
+    except Exception as e:
+        messagebox.showerror("API Error", f"Something went wrong:\n{e}")
+
+        his_button = ttk.Button(root, text="View Quiz History", command=view_hist)
+        his_button.pack(pady=10)
+
+def show_question():
+    choice.set("") 
+
+    q = questions[current_indx]
+
+    quest_lab.config(text=q["question"])
+    opt_a.config(text=q["options"][0])
+    opt_b.config(text=q["options"][1])
+    opt_c.config(text=q["options"][2])
+    opt_d.config(text=q["options"][3])
+
+
+def sub_answer():
+    global current_indx, score
+
+    selected = choice.get()  
+    correct = questions[current_indx]["answer"]
+
+    if selected == correct:
+        score += 1
+
+    current_indx += 1
+
+    if current_indx >= len(questions):
+        save_quiz_history(voc_words, questions, score)
+        messagebox.showinfo("Quiz Complete", f"You scored {score} out of {len(questions)}!")
+        return
+
+    show_question()
+
+root = tk.Tk()
+root.title("Interactive Multiple-Choice Quiz Generator")
+root.geometry("700x600")
+
+
+lan_lab = ttk.Label(root, text="Quiz Language:")
+lan_lab.pack(pady=5)
+lan_entry = ttk.Entry(root, width=40)
+lan_entry.pack()
+
+top_lab = ttk.Label(root, text="Quiz Topic:")
+top_lab.pack(pady=5)
+top_entry = ttk.Entry(root, width=40)
+top_entry.pack()
+
+gen_button = ttk.Button(root, text="Generate Quiz", command=gen_quiz)
+gen_button.pack(pady=15)
+
+
+quest_lab = ttk.Label(root, text="", wraplength=600, font=("Arial", 14))
+quest_lab.pack(pady=20)
+
+answer = tk.StringVar()
+
+opt_a = ttk.Radiobutton(root, text="", variable=answer, value="A")
+opt_b = ttk.Radiobutton(root, text="", variable=answer, value="B")
+opt_c = ttk.Radiobutton(root, text="", variable=answer, value="C")
+opt_d = ttk.Radiobutton(root, text="", variable=answer, value="D")
+
+opt_a.pack(anchor="w", padx=40)
+opt_b.pack(anchor="w", padx=40)
+opt_c.pack(anchor="w", padx=40)
+opt_d.pack(anchor="w", padx=40)
+
+sub_button = ttk.Button(root, text="Submit Answer", command=sub_answer)
+sub_button.pack(pady=20)
+
+root.mainloop()

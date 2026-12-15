@@ -1,37 +1,56 @@
-from ollama import chat
+from openai import OpenAI
 
+client = OpenAI(
+  api_key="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"
+)
+
+'''
+response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[
+        {"role": "user", "content": "Write a short poem about space."}
+    ]
+)
+'''
 lan = input("What language do you want to learn?") 
 top = input("What topic do you want to have while you learn " + lan + " phrases?")
 
-
-
-model_name = "qwen3.5:4b" 
-prompt = ("Generate 10 words in " + lan + " and in the topic of " +
+model_name = "GPT-6.2 Astra" 
+prompt = ("Task: Generate 10 words in " + lan + " and in the topic of " +
         top + ". Then make a quiz with 10 multiple choice questions. Include at least five questions" +
         " in the quiz like select the correct translationof a word, identify the word that completes" +
-        " the sentence, and match the wordwith its meaning / deffinition. Add all awnsers to the quiz at the end.")
+        " the sentence, and match the wordwith its meaning / deffinition. Add all awnsers to the quiz at the end. Constraints: " +
+        "Each question must be based on one of the 10 words. Provide 4 answer choices per question (A-D). " +
+        "Mark the correct answer with the letter (e.g., [A]). Do not include any extra text, explanations, or introductions." +  
+        "Output format:  1. List the 10 words first, one per line. " +
+        "2. Then list the 10 questions in order, each with its 4 options and the correct answer marked in brackets. " +
+        "3. End with a separate section titled \"ANSWER KEY\" containing the correct letter for each question in order. " +
+        "Example:  Word list:  apple  banana  ...  Question 1: [question text]  A) option1  B) option2  C) option3  D) option4  [C]  " +
+        "...  ANSWER KEY:  1. C  2. A  ...  Do not include the awnsers with the questions.")
 
 
-response = chat(
-    model=model_name,
-    messages=[{"role": "user", "content": prompt}]
+response = client.responses.create(
+  model="gpt-6.3-astra",
+  input=prompt,
+  store=True,
 )
-
-
-if (response['message']['content']) == "":
-    response = chat(
-        model=model_name,
-        messages=[{"role": "user", "content": prompt}]
-    )
-
 
 file_path = "AI_res.txt"
 
 with open(file_path, "w") as file:
-    file.write(response['message']['content'])
+    file.write(response.output_text)
 
 print(f"File '{file_path}' created successfully.")
 
+with open('AI_res.txt', 'r') as f:
+    lines = f.readlines()
+    for line in lines[0:12]:
+        print(line.strip())
+g = input("Press enter once your ready to take the quiz")
 
+with open('AI_res.txt', 'r') as f:
+    lines = f.readlines()
+    for line in lines[13:89]:
+        print(line.strip())
 
 #qwen3.5:4b
