@@ -1,5 +1,5 @@
 from openai import OpenAI
-
+#Initial / before i add this to the GUI
 client = OpenAI(
   api_key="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"
 )
