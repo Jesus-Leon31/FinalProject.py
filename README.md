@@ -1,0 +1,2 @@
+I could not finish, I made the GUI but when I run it it ends up not giving me any points when i put the correct answers.
+It also does not show the history of the users answers of the previous quizes even though its there.
